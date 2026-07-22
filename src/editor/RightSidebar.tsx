@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { MousePointer2 } from 'lucide-react'
 import { useEditorStore } from '@/store/editorStore'
 import { useConfigStore } from '@/store/configStore'
@@ -17,13 +17,7 @@ export function RightSidebar() {
   })
   const selectedBlock = blocks.find((b) => b.id === selectedBlockId)
   const [tab, setTab] = useState<Tab>('properties')
-
-  // Auto-switch to Properties when a block is selected
-  useEffect(() => {
-    if (selectedBlock) setTab('properties')
-  }, [selectedBlock?.id]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const activeTab = tab
+  const activeTab = selectedBlock ? 'properties' : tab
 
   return (
     <div className="hidden md:flex w-[280px] bg-bg-1 border-l border-border-default flex-col shrink-0">

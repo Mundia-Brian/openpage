@@ -186,10 +186,6 @@ function PromptSection() {
                     onClick={() => {
                       setPrompt(s.prompt)
                       textareaRef.current?.focus()
-                      if (s.fromUrl) {
-                        // Auto-trigger generation for URL-provided prompts
-                        setTimeout(() => generate(s.prompt), 100)
-                      }
                     }}
                     className={`px-2.5 py-1 rounded-full text-[11px] border transition-all ${
                       s.fromUrl

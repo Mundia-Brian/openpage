@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { toast } from 'sonner'
 import { Search, Layout, Type, Grid3X3, DollarSign, Megaphone, PanelBottom, MessageSquare, BarChart3, HelpCircle, Users, Mail, Newspaper, Image, Plus, Minus, Flag, FileText, ImageIcon, Play, GalleryHorizontalEnd } from 'lucide-react'
 import { LayersPanel } from './LayersPanel'
@@ -31,11 +31,13 @@ function ComponentsPanel() {
     return acc
   }, {})
 
+  const blockIdCounter = useRef(0)
+
   function handleAdd(type: BlockType) {
     const meta = blockMetadata.find((b) => b.type === type)
     if (!meta) return
     const block: BlockConfig = {
-      id: `block-${Date.now()}`,
+      id: `block-${++blockIdCounter.current}`,
       type,
       variant: meta.variants[0],
       props: { ...meta.defaultProps },
