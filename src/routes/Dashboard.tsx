@@ -13,7 +13,66 @@ const templateIcons: Record<string, typeof Briefcase> = {
   Briefcase, UtensilsCrossed, Building2, BookOpen,
 }
 
+function buildPromptFromUrlParams(): string {
+  const params = new URLSearchParams(window.location.search)
+  const urlPrompt = params.get('prompt')
+  const businessName = params.get('businessName')
+  const industry = params.get('industry')
+  const includeContact = params.get('includeContact') === 'true'
+  const includeBranding = params.get('includeBranding') === 'true'
+
+  if (!urlPrompt && !businessName && !industry) return ''
+
+  // Build a comprehensive prompt from URL parameters
+  const parts: string[] = []
+
+  if (urlPrompt) {
+    parts.push(urlPrompt.trim())
+  }
+
+  if (businessName) {
+    const business = businessName.trim()
+    if (industry) {
+      parts.push(`Create a complete website for ${business}, a ${industry.trim()} business.`)
+    } else {
+      parts.push(`Create a complete website for ${business}.`)
+    }
+  } else if (industry) {
+    parts.push(`Create a professional website for a ${industry.trim()} business.`)
+  }
+
+  if (includeBranding) {
+    parts.push('Include a full brand identity section with logo placeholder, color palette, typography guidelines, and brand voice description.')
+  }
+
+  if (includeContact) {
+    parts.push('Include a contact form section with name, email, and message fields.')
+  }
+
+  // Ensure we have a complete site structure
+  if (!parts.some(p => p.toLowerCase().includes('navbar') || p.toLowerCase().includes('navigation') || p.toLowerCase().includes('header'))) {
+    parts.push('Include a navigation bar with the business name and menu links.')
+  }
+
+  if (!parts.some(p => p.toLowerCase().includes('hero') || p.toLowerCase().includes('headline') || p.toLowerCase().includes('above the fold'))) {
+    parts.push('Include a hero section with a compelling headline and call-to-action.')
+  }
+
+  if (!parts.some(p => p.toLowerCase().includes('footer') || p.toLowerCase().includes('bottom'))) {
+    parts.push('Include a footer with copyright and social links.')
+  }
+
+  return parts.join(' ')
+}
+
+const urlPrompt = buildPromptFromUrlParams()
+
 const suggestions = [
+  ...(urlPrompt ? [{
+    label: 'from url',
+    prompt: urlPrompt,
+    fromUrl: true as const,
+  }] : []),
   {
     label: 'SaaS landing page',
     prompt: 'Create a SaaS landing page for a project management tool called "FlowBoard". Include a hero with a compelling headline about team productivity, a features grid highlighting task boards, real-time collaboration, and analytics. Add a pricing section with Free, Pro ($12/mo), and Enterprise tiers. Use a clean, modern dark theme with blue accents.',
@@ -124,8 +183,19 @@ function PromptSection() {
                 {suggestions.map((s) => (
                   <button
                     key={s.label}
-                    onClick={() => { setPrompt(s.prompt); textareaRef.current?.focus() }}
-                    className="px-2.5 py-1 rounded-full text-text-3 text-[11px] border border-border-default hover:text-text-0 hover:bg-bg-3 hover:border-border-hover transition-all"
+                    onClick={() => {
+                      setPrompt(s.prompt)
+                      textareaRef.current?.focus()
+                      if (s.fromUrl) {
+                        // Auto-trigger generation for URL-provided prompts
+                        setTimeout(() => generate(s.prompt), 100)
+                      }
+                    }}
+                    className={`px-2.5 py-1 rounded-full text-[11px] border transition-all ${
+                      s.fromUrl
+                        ? 'text-green border-green/30 bg-green/10 hover:bg-green/20'
+                        : 'text-text-3 border-border-default hover:text-text-0 hover:bg-bg-3 hover:border-border-hover'
+                    }`}
                   >
                     {s.label}
                   </button>
